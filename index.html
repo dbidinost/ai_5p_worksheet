@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5Ps AI Implementation Worksheet — Henley Business School</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --henley-navy:   #0A3B85;
+    --henley-dark:   #051C2B;
+    --henley-pink:   #AE2573;
+    --henley-teal:   #00A3AD;
+    --henley-blue:   #2478CD;
+    --henley-yellow: #FFCC00;
+    --henley-orange: #ED8B00;
+    --navy:   #0A3B85;
+    --dark:   #051C2B;
+    --pink:   #AE2573;
+    --teal:   #00A3AD;
+    --yellow: #FFCC00;
+    --orange: #ED8B00;
+    --white:  #ffffff;
+    --surface: #f4f6fa;
+    --card:    #ffffff;
+    --border:  #d8dff0;
+    --ink:     #051C2B;
+    --ink-mid: #2a3a5c;
+    --ink-light: #7080a0;
+    --radius: 8px;
+    --radius-lg: 14px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Arial, sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── top bar ── */
+  .slide-footer-bar { background: #051C2B; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sfb-inner {
+    max-width: 880px; margin: 0 auto; padding: 0.55rem 2rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .sfb-copy { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.02em; }
+  .sfb-caption {
+    font-family: Arial, sans-serif; font-style: italic; font-size: 11px;
+    color: #FFCC01; letter-spacing: 0.03em; white-space: nowrap;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 2.2rem 2rem 4rem; }
+
+  header.page-head { margin-bottom: 1.8rem; }
+  header.page-head h1 {
+    font-size: 1.7rem; color: var(--navy); font-weight: 800; letter-spacing: -0.01em;
+  }
+  header.page-head p { color: var(--ink-light); font-size: 0.95rem; margin-top: 0.35rem; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 1.5rem 1.6rem; margin-bottom: 1.4rem;
+    box-shadow: 0 1px 3px rgba(10,59,133,0.06);
+  }
+
+  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .id-grid .full { grid-column: 1 / -1; }
+  @media (max-width: 600px) { .id-grid { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink-mid); margin-bottom: 0.35rem; }
+  input[type="text"], input[type="email"], textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 0.6rem 0.75rem; font-family: Arial, sans-serif; font-size: 0.95rem; color: var(--ink);
+    background: #fff; transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
+    outline: none; border-color: var(--teal);
+  }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+
+  .load-row { display: flex; gap: 0.6rem; align-items: flex-end; }
+  .load-row > div { flex: 1; }
+  .btn-secondary {
+    background: var(--surface); border: 1.5px solid var(--border); color: var(--navy);
+    font-weight: 700; font-size: 0.85rem; padding: 0.62rem 1rem; border-radius: var(--radius);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-secondary:hover { border-color: var(--teal); }
+
+  .p-section { border-top: 4px solid var(--p-color, var(--navy)); }
+  .p-head { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .p-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--p-color, var(--navy));
+    color: #fff; font-weight: 800; font-size: 0.8rem; flex-shrink: 0;
+  }
+  .p-title { font-size: 1.15rem; font-weight: 800; color: var(--p-color, var(--navy)); }
+  .p-prompt { color: var(--ink-light); font-size: 0.88rem; margin-bottom: 0.75rem; line-height: 1.5; }
+
+  .actions-card .id-grid label { color: var(--ink-mid); }
+
+  .save-bar {
+    position: sticky; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid var(--border);
+    padding: 0.9rem 0; margin-top: 0.4rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    box-shadow: 0 -4px 14px rgba(10,59,133,0.08);
+  }
+  .save-status { font-size: 0.82rem; color: var(--ink-light); }
+  .save-status.ok { color: #2e7d32; }
+  .save-status.err { color: #b83030; }
+  .btn-save {
+    background: var(--navy); color: #fff; border: none; font-weight: 700; font-size: 0.92rem;
+    padding: 0.7rem 1.6rem; border-radius: var(--radius); cursor: pointer;
+  }
+  .btn-save:hover { background: #0d4ba0; }
+  .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .footer-note { text-align: center; font-size: 0.8rem; color: var(--ink-light); margin-top: 2rem; }
+</style>
+</head>
+<body>
+
+<div class="slide-footer-bar">
+  <div class="sfb-inner">
+    <span class="sfb-copy">© Andrew Gaule &amp; Denis Bidinost</span>
+    <span class="sfb-caption">Where business comes to life</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="page-head">
+    <h1>5Ps AI Implementation Worksheet</h1>
+    <p>Use this over the programme to capture your key notes, insights, and actions. Enter your email each time to load and continue your saved notes.</p>
+  </header>
+
+  <div class="card">
+    <div class="load-row" style="margin-bottom: 1rem;">
+      <div>
+        <label for="field-email">Email</label>
+        <input type="email" id="field-email" placeholder="you@organisation.com">
+      </div>
+      <button class="btn-secondary" id="load-btn" onclick="loadNotes()">↻ Load my notes</button>
+    </div>
+    <div class="id-grid">
+      <div>
+        <label for="field-name">Name</label>
+        <input type="text" id="field-name" placeholder="Your name">
+      </div>
+      <div>
+        <label for="field-org">Organisation</label>
+        <input type="text" id="field-org" placeholder="Your organisation">
+      </div>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="card actions-card">
+    <div class="p-head"><span class="p-title" style="color:var(--orange);">Immediate follow through</span></div>
+    <div class="id-grid">
+      <div class="full">
+        <label for="field-top3actions">Top 3 actions</label>
+        <textarea id="field-top3actions" placeholder="What will you do first, and by when?"></textarea>
+      </div>
+      <div class="full">
+        <label for="field-support">Support or decisions needed</label>
+        <textarea id="field-support" placeholder="What do you need from your organisation, sponsors, or this programme?"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="save-bar">
+    <span class="save-status" id="save-status">Not yet saved</span>
+    <button class="btn-save" id="save-btn" onclick="saveNotes()">Save my notes</button>
+  </div>
+
+  <p class="footer-note">Do feel free to contact us if you have any questions or areas to follow up on.<br>
+  Andrew.Gaule@Aimava.com · +44 7798 616934 &nbsp;&nbsp; Denis.Bidinost@nekko.co.uk · +44 7793 529535</p>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwn_KDtfNVMixlEs8tvE2CQ8P_uM49AWYslNlKe4vTf1_WKoPT4NBMxbDAl8cxjnmC5IA/exec';
+const LOCAL_KEY = 'fivePsWorksheetDraft';
+
+const PS = [
+  { key: 'purpose',     num: 1, title: 'Purpose',     color: 'var(--navy)',
+    prompt: 'What strategic objectives do you want to pursue through AI in your organisation, for example short term operational improvement, stronger decision making, customer value, or longer term business model change?' },
+  { key: 'process',     num: 2, title: 'Process',     color: 'var(--teal)',
+    prompt: 'Which business processes should you review first, where AI could improve quality, speed, insight, consistency, or create a better way of working?' },
+  { key: 'people',      num: 3, title: 'People',      color: 'var(--pink)',
+    prompt: 'Which teams, functions, leaders, and change management issues need attention, including skills, communication, governance, adoption, and how people will work with AI?' },
+  { key: 'partners',    num: 4, title: 'Partners & Tools', color: 'var(--orange)',
+    prompt: 'Which platforms, models, data sources, and external partners are most relevant, for example Microsoft Copilot, Google, specialist AI tools, implementation partners, or sector experts?' },
+  { key: 'performance', num: 5, title: 'Performance', color: 'var(--henley-blue)',
+    prompt: 'What are the current measures for the process today, and what improvements do you want to track after implementation, for example efficiency, quality, cycle time, customer outcomes, or financial impact?' }
+];
+
+function renderSections() {
+  const root = document.getElementById('sections');
+  root.innerHTML = PS.map(p => `
+    <div class="card p-section" style="--p-color:${p.color};">
+      <div class="p-head">
+        <span class="p-num">${p.num}</span>
+        <span class="p-title">${p.title}</span>
+      </div>
+      <p class="p-prompt">${p.prompt}</p>
+      <textarea id="field-${p.key}" placeholder="Your notes, insights, and actions"></textarea>
+    </div>
+  `).join('');
+}
+renderSections();
+
+const FIELD_IDS = ['name','org','purpose','process','people','partners','performance','top3actions','support'];
+
+function fieldEl(id) { return document.getElementById('field-' + id); }
+
+function collectPayload() {
+  return {
+    email: fieldEl('email').value.trim(),
+    name: fieldEl('name').value.trim(),
+    organisation: fieldEl('org').value.trim(),
+    purpose: fieldEl('purpose').value,
+    process: fieldEl('process').value,
+    people: fieldEl('people').value,
+    partners: fieldEl('partners').value,
+    performance: fieldEl('performance').value,
+    top3actions: fieldEl('top3actions').value,
+    support_needed: fieldEl('support').value
+  };
+}
+
+function setStatus(text, cls) {
+  const el = document.getElementById('save-status');
+  el.textContent = text;
+  el.className = 'save-status' + (cls ? ' ' + cls : '');
+}
+
+// ── local autosave (cache layer, survives refresh / flaky wifi) ──
+function autosaveLocal() {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(collectPayload()));
+  } catch (e) { /* ignore quota errors */ }
+}
+
+function restoreLocalIfNoEmail() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (fieldEl('email').value.trim()) return; // don't clobber a loaded record
+    applyPayload(draft);
+    if (draft.email) fieldEl('email').value = draft.email;
+    setStatus('Restored unsaved draft from this browser', null);
+  } catch (e) { /* ignore */ }
+}
+
+function applyPayload(data) {
+  fieldEl('name').value = data.name || '';
+  fieldEl('org').value = data.organisation || '';
+  fieldEl('purpose').value = data.purpose || '';
+  fieldEl('process').value = data.process || '';
+  fieldEl('people').value = data.people || '';
+  fieldEl('partners').value = data.partners || '';
+  fieldEl('performance').value = data.performance || '';
+  fieldEl('top3actions').value = data.top3actions || '';
+  fieldEl('support').value = data.support_needed || '';
+}
+
+// ── load from Sheet by email ──
+function loadNotes() {
+  const email = fieldEl('email').value.trim();
+  if (!email) { alert('Please enter your email first.'); return; }
+
+  const btn = document.getElementById('load-btn');
+  btn.disabled = true; btn.textContent = 'Loading…';
+
+  fetch(APPS_SCRIPT_URL + '?email=' + encodeURIComponent(email))
+    .then(r => r.json())
+    .then(res => {
+      if (res.found) {
+        applyPayload(res.data);
+        setStatus('Loaded your saved notes', 'ok');
+      } else {
+        setStatus('No previous notes found for this email — start typing below', null);
+      }
+    })
+    .catch(() => {
+      setStatus('Could not load notes — check your connection and try again', 'err');
+    })
+    .finally(() => {
+      btn.disabled = false; btn.textContent = '↻ Load my notes';
+    });
+}
+
+// ── save (upsert) to Sheet ──
+function saveNotes() {
+  const payload = collectPayload();
+  if (!payload.email) { alert('Please enter your email before saving.'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  setStatus('Saving…', null);
+
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    setStatus('Saved · ' + new Date().toLocaleTimeString(), 'ok');
+    autosaveLocal();
+  })
+  .catch(() => {
+    setStatus('Save failed — please try again', 'err');
+  })
+  .finally(() => {
+    btn.disabled = false; btn.textContent = 'Save my notes';
+  });
+}
+
+// autosave to localStorage on every keystroke (debounced) + periodic sync to sheet
+let localTimer = null;
+document.addEventListener('input', (e) => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') {
+    clearTimeout(localTimer);
+    localTimer = setTimeout(autosaveLocal, 800);
+  }
+});
+
+// periodic auto-save to the sheet (every 60s) if an email is present
+setInterval(() => {
+  if (fieldEl('email').value.trim()) saveNotes();
+}, 60000);
+
+window.addEventListener('beforeunload', () => {
+  autosaveLocal();
+});
+
+restoreLocalIfNoEmail();
+</script>
+</body>
+</html>
