@@ -326,15 +326,15 @@ function restoreLocalIfNoEmail() {
 }
 
 function applyPayload(data) {
-  fieldEl('name').value = data.name || '';
-  fieldEl('org').value = data.organisation || '';
-  fieldEl('purpose').value = data.purpose || '';
-  fieldEl('process').value = data.process || '';
-  fieldEl('people').value = data.people || '';
-  fieldEl('partners').value = data.partners || '';
+  fieldEl('name').value        = data.name || '';
+  fieldEl('org').value         = data.organisation || data.company || '';
+  fieldEl('purpose').value     = data.purpose || '';
+  fieldEl('process').value     = data.process || '';
+  fieldEl('people').value      = data.people || '';
+  fieldEl('partners').value    = data.partners || '';
   fieldEl('performance').value = data.performance || '';
   fieldEl('top3actions').value = data.top3actions || '';
-  fieldEl('support').value = data.support_needed || '';
+  fieldEl('support').value     = data.support_needed || '';
 }
 
 function loadNotes() {
@@ -388,7 +388,6 @@ document.addEventListener('input', (e) => {
   }
 });
 
-setInterval(() => { if (fieldEl('email').value.trim()) saveNotes(); }, 60000);
 window.addEventListener('beforeunload', autosaveLocal);
 
 restoreLocalIfNoEmail();
